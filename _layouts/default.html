@@ -6,7 +6,7 @@
   <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,600;1,400&family=Moul&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #fbf9f6;
@@ -15,12 +15,16 @@
       --text-muted: #6b635b;
       --accent: #967458;
       --border: #e6dfd5;
+      --font-en-sans: "Proxima Nova", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-en-serif: "Adobe Hebrew", Georgia, "Times New Roman", serif;
+      --font-km-body: "Kantumruy Pro", "Noto Sans Khmer", sans-serif;
+      --font-km-display: "Moul", "Khmer OS Muol Light", "Kantumruy Pro", serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Kantumruy Pro", "Noto Sans Khmer", Georgia, serif;
+      font-family: var(--font-en-sans), var(--font-km-body);
       line-height: 1.75;
       max-width: 680px;
       margin: 0 auto;
@@ -40,16 +44,31 @@
     nav a { color: var(--text-muted); font-size: 0.9rem; margin-left: 1rem; font-weight: 400; }
     nav a:hover, a:hover { color: var(--accent); }
     a { color: var(--accent); text-underline-offset: 3px; }
-    h1 { font-size: 1.75rem; line-height: 1.3; margin-bottom: 0.5rem; }
-    h2 { font-size: 1.3rem; margin: 2rem 0 0.75rem; }
+    h1 { font-size: 1.75rem; line-height: 1.3; margin-bottom: 0.5rem; font-family: var(--font-en-serif), var(--font-km-display); }
+    h2 { font-size: 1.3rem; margin: 2rem 0 0.75rem; font-family: var(--font-en-serif), var(--font-km-body); }
     p, ul, ol, blockquote { margin-bottom: 1.25rem; }
     blockquote {
       background: var(--surface);
       border-left: 3px solid var(--accent);
       padding: 0.85rem 1.1rem;
       color: var(--text-muted);
+      font-family: var(--font-en-serif), var(--font-km-body);
     }
     .meta { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 2rem; }
+    .kh-moul {
+      font-family: var(--font-km-display);
+      font-weight: 400;
+      line-height: 1.7;
+    }
+    .kh-kantumruy {
+      font-family: var(--font-km-body);
+    }
+    .en-hebrew {
+      font-family: var(--font-en-serif);
+    }
+    .en-proxima {
+      font-family: var(--font-en-sans);
+    }
     footer {
       border-top: 1px solid var(--border);
       margin-top: 4rem;
