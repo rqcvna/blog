@@ -1,1 +1,5 @@
-
+title: "Vathana Chhory — Law & Policy"
+url: "https://blog.chhoryvathana.com"
+baseurl: ""
+permalink: /:year/:month/:title/
+markdown: kramdown
