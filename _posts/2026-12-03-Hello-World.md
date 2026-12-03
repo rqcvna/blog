@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Hello WOrld"
+title: "Hello World"
 date: 2026-12-03
 ---
 
