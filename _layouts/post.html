@@ -5,6 +5,71 @@ layout: default
 {% assign minutes = words | divided_by: 200 %}
 {% if minutes < 1 %}{% assign minutes = 1 %}{% endif %}
 
+<div id="reading-progress" aria-hidden="true"></div>
+
+<style>
+  #reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: var(--accent);
+    z-index: 999;
+    transition: width 0.08s linear;
+  }
+  article h2,
+  article h3 {
+    position: relative;
+  }
+  .heading-anchor {
+    margin-left: 0.45rem;
+    font-size: 0.85em;
+    font-weight: 400;
+    color: var(--text-muted);
+    text-decoration: none;
+    opacity: 0.45;
+    transition: opacity 0.15s ease, color 0.15s ease;
+  }
+  article h2:hover .heading-anchor,
+  article h3:hover .heading-anchor,
+  .heading-anchor:focus {
+    opacity: 1;
+    color: var(--accent);
+  }
+  .related-posts {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .related-posts h3 {
+    font-size: 1rem;
+    margin: 0 0 0.75rem;
+    color: var(--text);
+  }
+  .related-posts ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .related-posts li {
+    margin-bottom: 0.5rem;
+    font-size: 0.92rem;
+  }
+  .related-posts span {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    margin-left: 0.4rem;
+  }
+  @media print {
+    #reading-progress,
+    .heading-anchor,
+    .related-posts {
+      display: none !important;
+    }
+  }
+</style>
+
 <article>
   <h1>{{ page.title }}</h1>
   <div class="meta">
@@ -23,6 +88,41 @@ layout: default
 <section style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.92rem;">
   <p style="margin-bottom: 0;">Have thoughts or feedback on this essay? <a href="mailto:blog@chhoryvathana.com?subject={{ page.title | url_encode }}">Send me an email</a>.</p>
 </section>
+
+{% assign shown_count = 0 %}
+{% capture related_items %}
+  {% if page.topic %}
+    {% for post in site.posts %}
+      {% if post.url != page.url and post.published != false and post.topic == page.topic and shown_count < 3 %}
+        <li>
+          <a href="{{ post.url }}">{{ post.title }}</a>
+          <span>{{ post.date | date: "%b %-d, %Y" }}</span>
+        </li>
+        {% assign shown_count = shown_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if shown_count < 3 %}
+    {% for post in site.posts %}
+      {% if post.url != page.url and post.published != false and shown_count < 3 %}
+        {% unless page.topic and post.topic == page.topic %}
+          <li>
+            <a href="{{ post.url }}">{{ post.title }}</a>
+            <span>{{ post.date | date: "%b %-d, %Y" }}</span>
+          </li>
+          {% assign shown_count = shown_count | plus: 1 %}
+        {% endunless %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+
+{% if shown_count > 0 %}
+  <section class="related-posts">
+    <h3>{% if page.topic %}More in {{ page.topic }} &amp; Recent Notes{% else %}Recent Notes{% endif %}</h3>
+    <ul>{{ related_items }}</ul>
+  </section>
+{% endif %}
 
 {% if page.previous.url or page.next.url %}
   <nav style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.9rem;">
@@ -46,28 +146,62 @@ layout: default
 <script>
   (function () {
     const article = document.querySelector("article");
+    const progressBar = document.getElementById("reading-progress");
     const box = document.getElementById("toc-box");
     const list = document.getElementById("toc-list");
-    if (!article || !box || !list) return;
 
-    const headings = Array.from(article.querySelectorAll("h2, h3"));
-    if (headings.length < 3) return;
+    if (article) {
+      const headings = Array.from(article.querySelectorAll("h2, h3"));
 
-    headings.forEach((h, i) => {
-      if (!h.id) {
-        h.id = "sec-" + (i + 1);
+      headings.forEach((h, i) => {
+        if (!h.id) {
+          const slug = h.textContent
+            .trim()
+            .toLowerCase()
+            .replace(/[^\w\u1780-\u17FF\s-]/g, "")
+            .replace(/\s+/g, "-");
+          h.id = slug || "sec-" + (i + 1);
+        }
+
+        const anchor = document.createElement("a");
+        anchor.className = "heading-anchor";
+        anchor.href = "#" + h.id;
+        anchor.setAttribute("aria-label", "Link to section: " + h.textContent.trim());
+        anchor.textContent = "#";
+        h.appendChild(anchor);
+      });
+
+      if (box && list && headings.length >= 3) {
+        headings.forEach((h) => {
+          const li = document.createElement("li");
+          li.style.marginBottom = "0.25rem";
+          if (h.tagName === "H3") li.style.marginLeft = "1rem";
+
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent.replace(/#$/, "").trim();
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        box.style.display = "block";
       }
-      const li = document.createElement("li");
-      li.style.marginBottom = "0.25rem";
-      if (h.tagName === "H3") li.style.marginLeft = "1rem";
+    }
 
-      const a = document.createElement("a");
-      a.href = "#" + h.id;
-      a.textContent = h.textContent;
-      li.appendChild(a);
-      list.appendChild(li);
-    });
+    if (progressBar && article) {
+      const updateProgress = () => {
+        const rect = article.getBoundingClientRect();
+        const total = article.offsetHeight - window.innerHeight;
+        if (total <= 0) {
+          progressBar.style.width = "100%";
+          return;
+        }
+        const scrolled = Math.min(Math.max(-rect.top, 0), total);
+        progressBar.style.width = ((scrolled / total) * 100).toFixed(1) + "%";
+      };
 
-    box.style.display = "block";
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress);
+      updateProgress();
+    }
   })();
 </script>
