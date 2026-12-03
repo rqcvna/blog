@@ -11,6 +11,12 @@ layout: default
     {{ page.date | date: "%B %-d, %Y" }} &middot; {{ minutes }} min read
     {% if page.topic %} &middot; {{ page.topic }}{% endif %}
   </div>
+
+  <div id="toc-box" style="display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 2rem; font-size: 0.9rem;">
+    <strong style="display: block; margin-bottom: 0.5rem; color: var(--text);">Contents</strong>
+    <ul id="toc-list" style="margin: 0; padding-left: 1.2rem; color: var(--text-muted);"></ul>
+  </div>
+
   {{ content }}
 </article>
 
@@ -36,3 +42,32 @@ layout: default
 <p style="margin-top: 1.5rem; font-size: 0.85rem;">
   <a href="#top">Back to top &uarr;</a>
 </p>
+
+<script>
+  (function () {
+    const article = document.querySelector("article");
+    const box = document.getElementById("toc-box");
+    const list = document.getElementById("toc-list");
+    if (!article || !box || !list) return;
+
+    const headings = Array.from(article.querySelectorAll("h2, h3"));
+    if (headings.length < 3) return;
+
+    headings.forEach((h, i) => {
+      if (!h.id) {
+        h.id = "sec-" + (i + 1);
+      }
+      const li = document.createElement("li");
+      li.style.marginBottom = "0.25rem";
+      if (h.tagName === "H3") li.style.marginLeft = "1rem";
+
+      const a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    box.style.display = "block";
+  })();
+</script>
