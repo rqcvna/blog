@@ -1,10 +1,130 @@
 ---
 layout: default
+title: Articles
 ---
-{% for post in site.posts %}
-  <article style="margin-bottom: 2.25rem;">
-    <h2 style="margin: 0 0 0.25rem;"><a href="{{ post.url }}" style="text-decoration: none; color: var(--text);">{{ post.title }}</a></h2>
-    <div class="meta" style="margin-bottom: 0.5rem;">{{ post.date | date: "%B %-d, %Y" }}</div>
-    <p style="color: var(--text-muted);">{{ post.excerpt | strip_html | truncatewords: 35 }}</p>
-  </article>
-{% endfor %}
+
+<div id="topic-filters" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;">
+  <button type="button" class="filter-btn active" data-topic="all">All</button>
+  {% assign topics = "" | split: "" %}
+  {% for post in site.posts %}
+    {% if post.topic and post.published != false %}
+      {% unless topics contains post.topic %}
+        {% assign topics = topics | push: post.topic %}
+      {% endunless %}
+    {% endif %}
+  {% endfor %}
+  {% for topic in topics %}
+    <button type="button" class="filter-btn" data-topic="{{ topic | escape }}">{{ topic }}</button>
+  {% endfor %}
+</div>
+
+<style>
+  .filter-btn {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .filter-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  @media (prefers-color-scheme: dark) {
+    .filter-btn.active {
+      color: #161412;
+    }
+  }
+  .post-list {
+    list-style: none;
+  }
+  .post-item {
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .post-item:last-child {
+    border-bottom: none;
+  }
+  .post-title {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-en-serif), var(--font-km-display);
+  }
+  .post-title a {
+    text-decoration: none;
+  }
+  .post-title a:hover {
+    text-decoration: underline;
+  }
+  .post-meta {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+  .post-summary {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+  }
+</style>
+
+<ul class="post-list" id="post-list">
+  {% for post in site.posts %}
+    {% if post.published != false %}
+      {% assign post_words = post.content | number_of_words %}
+      {% assign post_minutes = post_words | divided_by: 200 %}
+      {% if post_minutes < 1 %}{% assign post_minutes = 1 %}{% endif %}
+      <li class="post-item" data-topic="{{ post.topic | default: '' | escape }}">
+        <h2 class="post-title">
+          <a href="{{ post.url }}">{{ post.title }}</a>
+        </h2>
+        <div class="post-meta">
+          {{ post.date | date: "%B %-d, %Y" }} &middot; {{ post_minutes }} min read
+          {% if post.topic %} &middot; {{ post.topic }}{% endif %}
+        </div>
+        {% if post.description %}
+          <p class="post-summary">{{ post.description }}</p>
+        {% endif %}
+      </li>
+    {% endif %}
+  {% endfor %}
+</ul>
+
+<script>
+  (function () {
+    const container = document.getElementById("topic-filters");
+    const items = Array.from(document.querySelectorAll("#post-list .post-item"));
+    if (!container || items.length === 0) return;
+
+    const buttons = Array.from(container.querySelectorAll(".filter-btn"));
+    if (buttons.length <= 1) {
+      container.style.display = "none";
+      return;
+    }
+
+    container.addEventListener("click", (event) => {
+      const btn = event.target.closest(".filter-btn");
+      if (!btn) return;
+
+      const selected = btn.getAttribute("data-topic");
+      buttons.forEach((b) => b.classList.toggle("active", b === btn));
+
+      items.forEach((item) => {
+        const itemTopic = item.getAttribute("data-topic");
+        const show = selected === "all" || itemTopic === selected;
+        item.style.display = show ? "" : "none";
+      });
+    });
+  })();
+</script>
