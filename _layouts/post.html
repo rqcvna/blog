@@ -1,1 +1,20 @@
+---
+layout: default
+---
+<article>
+  <h1>{{ page.title }}</h1>
+  <div class="meta">{{ page.date | date: "%B %-d, %Y" }}</div>
+  {{ content }}
+</article>
 
+<section style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+  <h2 style="margin-top: 0; font-size: 1.15rem;">Comments</h2>
+  <div id="cusdis_thread"
+    data-host="https://cusdis.com"
+    data-app-id="YOUR_CUSDIS_APP_ID"
+    data-page-id="{{ page.url }}"
+    data-page-url="{{ site.url }}{{ page.url }}"
+    data-page-title="{{ page.title }}">
+  </div>
+  <script async defer src="https://cusdis.com/js/cusdis.es.js"></script>
+</section>
