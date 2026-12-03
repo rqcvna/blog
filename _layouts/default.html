@@ -22,6 +22,16 @@
       --font-km-body: "Kantumruy Pro", "Noto Sans Khmer", sans-serif;
       --font-km-display: "Moul", "Khmer OS Muol Light", "Kantumruy Pro", serif;
     }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161412;
+        --surface: #211d1a;
+        --text: #f3efe9;
+        --text-muted: #b5aba0;
+        --accent: #c69c79;
+        --border: #332d28;
+      }
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
@@ -145,6 +155,6 @@
     </nav>
   </header>
   <main>{{ content }}</main>
-  <footer>&copy; 2026 Vathana Chhory &middot; Written with coffee and care</footer>
+  <footer>&copy; 2026 Vathana Chhory &middot; Written with coffee and mind</footer>
 </body>
 </html>
